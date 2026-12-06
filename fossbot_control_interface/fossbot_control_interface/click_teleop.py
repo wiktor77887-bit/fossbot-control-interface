@@ -43,7 +43,7 @@ class ClickTeleop(Node):
         if y < HEIGHT / 2:
             self.speed = self.max_speed
         else:
-            self.speed = self.max_speed
+            self.speed = -self.max_speed
         self.move_until = time.monotonic() + self.move_duration
         self.get_logger().info(f'click at y={y}: speed {self.speed:+.1f} m/s')
 

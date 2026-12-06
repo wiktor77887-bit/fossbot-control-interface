@@ -16,4 +16,12 @@ def generate_launch_description():
             parameters=[params],
             output='screen',
         ),
+
+        Node(
+            package='fossbot_control_interface',
+            executable='dashboard',
+            name='dashboard',
+            parameters=[params],
+            output='screen',
+        ),
     ])

@@ -2,5 +2,11 @@ click_teleop:
   ros__parameters:
     max_speed: 0.1
     move_duration: 1.0
-    publish_rate: 20
+    publish_rate: 20.0
     image_topic: /camera/image_raw
+
+dashboard:
+  ros__parameters:
+    history: 20.0
+    plot_speed_limit: 0.25
+    plot_min_range: 1.0

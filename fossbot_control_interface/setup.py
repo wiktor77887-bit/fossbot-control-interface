@@ -1,7 +1,8 @@
 import os
+from glob import glob
 
 from setuptools import find_packages, setup
-from glob import glob
+
 
 package_name = 'fossbot_control_interface'
 
@@ -29,7 +30,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'click_teleop = fossbot_control_interface.click_teleop:main'
+            'click_teleop = fossbot_control_interface.click_teleop:main',
+            'dashboard = fossbot_control_interface.dashboard:main',
         ],
     },
 )

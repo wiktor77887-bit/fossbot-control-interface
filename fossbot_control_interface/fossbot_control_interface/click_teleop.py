@@ -1,22 +1,57 @@
+import time
+
+import cv2
+import numpy as np
 import rclpy
 from geometry_msgs.msg import Twist
 from rclpy.executors import ExternalShutdownException
-from rclpy.node import Node 
+from rclpy.node import Node
+
+WINDOW = 'FOSSBot click teleop'
+WIDTH = 640
+HEIGHT = 480
+
 
 class ClickTeleop(Node):
+
     def __init__(self):
         super().__init__('click_teleop')
         self.publisher = self.create_publisher(Twist, '/cmd_vel', 10)
-        self.timer = self.create_timer(0.1, self.on_timer)
-        self.start_time = self.get_clock().now()
-        self.get_logger().info('click_teleop started')
+        self.speed = 0.0
+        self.move_until = 0.0
+
+        cv2.namedWindow(WINDOW)
+        cv2.setMouseCallback(WINDOW, self.on_mouse)
+
+        self.create_timer(0.05, self.on_timer)
+        self.create_timer(0.03, self.update_window)
+        self.get_logger().info('Click above the line: forward, below: backward')
+
+    def on_mouse(self, event, x, y, flags, param):
+        if event != cv2.EVENT_LBUTTONDOWN:
+            return
+        if y < HEIGHT / 2:
+            self.speed = 0.1
+        else:
+            self.speed = -0.1
+        self.move_until = time.monotonic() + 1.0
+        self.get_logger().info(f'click at y={y}: speed {self.speed:+.1f} m/s')
 
     def on_timer(self):
-        elapsed = (self.get_clock().now() - self.start_time).nanoseconds / 1e9
         msg = Twist()
-        if elapsed < 2.0:
-            msg.linear.x = 0.1
+        if time.monotonic() < self.move_until:
+            msg.linear.x = self.speed
         self.publisher.publish(msg)
+
+    def update_window(self):
+        frame = np.zeros((HEIGHT, WIDTH, 3), dtype=np.uint8)
+        cv2.line(frame, (0, HEIGHT // 2),(WIDTH, HEIGHT //2), (0, 255, 255), 2)
+        cv2.putText(frame, 'FORWARD', (10, 30),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+        cv2.putText(frame, 'BACKWARD', (10, HEIGHT - 15),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
+        cv2.imshow(WINDOW, frame)
+        cv2.waitKey(1)
 
 
 def main(args=None):
@@ -27,5 +62,6 @@ def main(args=None):
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        cv2.destroyAllWindows()
         node.destroy_node()
         rclpy.try_shutdown()

@@ -18,18 +18,22 @@ class ClickTeleop(Node):
 
     def __init__(self):
         super().__init__('click_teleop')
+        self.max_speed = self.declare_parameter('max_speed', 0.1).value
+        self.move_duration = self.declare_parameter('move_duration', 1.0).value
+        publish_rate = self.declare_parameter('publish_rate', 20.0).value
+        image_topic = self.declare_parameter('image_topic', '/camera/image_raw').value
         self.publisher = self.create_publisher(Twist, '/cmd_vel', 10)
         self.speed = 0.0
         self.move_until = 0.0
 
         self.frame = None
-        self.create_subscription(Image, '/camera/image_raw', self.on_image,
+        self.create_subscription(Image, image_topic, self.on_image,
                                 qos_profile_sensor_data)
 
         cv2.namedWindow(WINDOW)
         cv2.setMouseCallback(WINDOW, self.on_mouse)
 
-        self.create_timer(0.05, self.on_timer)
+        self.create_timer(1.0 / publish_rate, self.on_timer)
         self.create_timer(0.03, self.update_window)
         self.get_logger().info('Click above the line: forward, below: backward')
 
@@ -37,10 +41,10 @@ class ClickTeleop(Node):
         if event != cv2.EVENT_LBUTTONDOWN:
             return
         if y < HEIGHT / 2:
-            self.speed = 0.1
+            self.speed = self.max_speed
         else:
-            self.speed = -0.1
-        self.move_until = time.monotonic() + 1.0
+            self.speed = self.max_speed
+        self.move_until = time.monotonic() + self.move_duration
         self.get_logger().info(f'click at y={y}: speed {self.speed:+.1f} m/s')
 
     def on_timer(self):

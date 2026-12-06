@@ -1,0 +1,6 @@
+click_teleop:
+  ros__parameters:
+    max_speed: 0.1
+    move_duration: 1.0
+    publish_rate: 20
+    image_topic: /camera/image_raw

@@ -6,6 +6,8 @@ import rclpy
 from geometry_msgs.msg import Twist
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import Image
 
 WINDOW = 'FOSSBot click teleop'
 WIDTH = 640
@@ -19,6 +21,10 @@ class ClickTeleop(Node):
         self.publisher = self.create_publisher(Twist, '/cmd_vel', 10)
         self.speed = 0.0
         self.move_until = 0.0
+
+        self.frame = None
+        self.create_subscription(Image, '/camera/image_raw', self.on_image,
+                                qos_profile_sensor_data)
 
         cv2.namedWindow(WINDOW)
         cv2.setMouseCallback(WINDOW, self.on_mouse)
@@ -43,8 +49,21 @@ class ClickTeleop(Node):
             msg.linear.x = self.speed
         self.publisher.publish(msg)
 
+    def on_image(self, msg):
+        if msg.encoding not in ('rgb8', 'bgr8'):
+            self.get_logger().warn(f'unsupported encoding {msg.encoding}', once=True)
+            return
+        image = np.frombuffer(msg.data, dtype=np.uint8)
+        image = image.reshape(msg.height, msg.width, 3)
+        if msg.encoding == 'rgb8':
+            image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
+        self.frame = cv2.resize(image, (WIDTH, HEIGHT))
+
     def update_window(self):
-        frame = np.zeros((HEIGHT, WIDTH, 3), dtype=np.uint8)
+        if self.frame is not None:
+            frame = self.frame.copy()
+        else:
+            frame = np.zeros((HEIGHT, WIDTH, 3), dtype=np.uint8)
         cv2.line(frame, (0, HEIGHT // 2),(WIDTH, HEIGHT //2), (0, 255, 255), 2)
         cv2.putText(frame, 'FORWARD', (10, 30),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)

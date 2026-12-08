@@ -10,3 +10,9 @@ dashboard:
     history: 20.0
     plot_speed_limit: 0.25
     plot_min_range: 1.0
+
+gesture_control:
+  ros__parameters:
+    image_topic: /user_cam/image_raw
+    model_path: /fossbot_ros2/ws_fossbot/models/hand_landmarker.task
+    finger_ratio: 1.2

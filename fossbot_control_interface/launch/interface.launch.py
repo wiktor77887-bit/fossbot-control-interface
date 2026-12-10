@@ -24,4 +24,12 @@ def generate_launch_description():
             parameters=[params],
             output='screen',
         ),
+
+        Node(
+            package='fossbot_control_interface',
+            executable='gesture_control',
+            name='gesture_control',
+            parameters=[params],
+            output='screen',
+        ),
     ])

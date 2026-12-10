@@ -16,3 +16,6 @@ gesture_control:
     image_topic: /user_cam/image_raw
     model_path: /fossbot_ros2/ws_fossbot/models/hand_landmarker.task
     finger_ratio: 1.2
+    hold_frames: 5
+    angular_speed: 0.8
+    publish_rate: 20.0

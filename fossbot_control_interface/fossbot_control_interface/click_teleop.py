@@ -48,9 +48,12 @@ class ClickTeleop(Node):
         self.get_logger().info(f'click at y={y}: speed {self.speed:+.1f} m/s')
 
     def on_timer(self):
+        now = time.monotonic()
         msg = Twist()
-        if time.monotonic() < self.move_until:
-            msg.linear.x = self.speed
+        if now < self.move_until:
+            msg.linear.x = self.speed 
+        elif now >= self.move_until + 0.5:
+            return
         self.publisher.publish(msg)
 
     def on_image(self, msg):

@@ -51,7 +51,7 @@ def main(args=None):
     ax_xy.set_title('Trajectory (/odom)')
     ax_xy.set_xlabel('x [m]')
     ax_xy.set_ylabel('y [m]')
-    ax_xy.set_aspect('equal', adjustable='datalim')
+    ax_xy.set_aspect('equal', adjustable='box')
     ax_xy.grid(True)
 
     try:
@@ -74,7 +74,8 @@ def main(args=None):
                 half = max(span / 2 + 0.2, node.plot_min_range / 2)
                 ax_xy.set_xlim(cx - half, cy + half)
                 ax_xy.set_ylim(cy - half, cy + half)
-            plt.pause(0.001)
+            fig.canvas.draw_idle()
+            fig.canvas.flush_events()
     except KeyboardInterrupt:
         pass
     finally:

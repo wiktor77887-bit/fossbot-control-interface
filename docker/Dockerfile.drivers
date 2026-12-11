@@ -1,0 +1,5 @@
+FROM ros2_fossbot_edu
+
+RUN apt-get update \
+    && apt-get install -y ros-jazzy-usb-cam \
+    && rm -rf /var/lib/apt/lists/*

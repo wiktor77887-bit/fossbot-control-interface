@@ -1,0 +1,43 @@
+services:
+
+  drivers:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.drivers
+    image: fossbot_drivers
+    network_mode: host
+    ipc: host
+    shm_size: 1g
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ../..:/fossbot_ros2/ws_fossbot
+      - ./docker/drivers.launch.py:/drivers.launch.py:ro
+    devices:
+      - /dev/dri:/dev/dri
+      - /dev/video0:/dev/video0
+    stop_signal: SIGINT
+    command: >
+      bash -c "source /fossbot_ros2/ws_fossbot/install/setup.bash
+      && exec ros2 launch /drivers.launch.py"
+
+  interface:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: fossbot_interface
+    network_mode: host
+    ipc: host
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    depends_on:
+      - drivers
+    stop_signal: SIGINT
+    command: >
+      bash -c "source /interface_ws/install/setup.bash
+      && exec ros2 launch fossbot_control_interface interface.launch.py"

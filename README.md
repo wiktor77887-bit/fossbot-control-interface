@@ -7,7 +7,7 @@ Interfejs do sterowania robotem mobilnym **FOSSBot** w **ROS 2 Jazzy**. Robotem 
 
 Trzecie okno to **dashboard**, który na żywo pokazuje prędkość liniową i trajektorię robota.
 
-Projekt na przedmiot *Wprowadzenie do robotyki* (Politechnika Poznańska). Działa w symulatorze Gazebo (FOSSBotEduSim) i na prawdziwym robocie, bo oba publikują te same topiki (`/cmd_vel`, `/odom`, `/camera/image_raw`).
+Działa w symulatorze Gazebo (FOSSBotEduSim) i na prawdziwym robocie, bo oba publikują te same topiki (`/cmd_vel`, `/odom`, `/camera/image_raw`).
 
 ![Demo](docs/demo.gif)
 
@@ -31,17 +31,18 @@ flowchart LR
         cam[usb_cam]
     end
     subgraph interface [Kontener 2: interfejs]
-        click[click_teleop]
+        teleop[click_teleop]
         dash[dashboard]
         gest[gesture_control]
     end
-    sim -- /camera/image_raw --> click
-    sim -- /odom --> dash
-    sim -- /odom --> gest
-    cam -- /user_cam/image_raw --> gest
-    click -- /cmd_vel --> sim
-    gest -- /cmd_vel --> sim
+    sim -- "/camera/image_raw" --> teleop
+    sim -- "/odom" --> dash
+    sim -- "/odom" --> gest
+    cam -- "/user_cam/image_raw" --> gest
+    teleop -- "/cmd_vel" --> sim
+    gest -- "/cmd_vel" --> sim
 ```
+
 Graf z działającego systemu (`rqt_graph`):
 
 ![rqt_graph](docs/rqt_graph.png)
@@ -65,7 +66,7 @@ Węzły sterujące publikują `/cmd_vel` z częstotliwością 20 Hz tylko w trak
 Repozytorium klonujemy do workspace symulatora:
 
 ```bash
-cd ~/Projekty/Lab_5/FOSSBotEduSim/ws_fossbot/src
+cd <ścieżka do FOSSBotEduSim>/ws_fossbot/src
 git clone https://github.com/wiktor77887-bit/fossbot-control-interface.git
 ```
 
@@ -82,7 +83,7 @@ Jedna komenda uruchamia oba kontenery. Przy pierwszym uruchomieniu budowanie obr
 
 ```bash
 xhost +local:docker
-cd ~/Projekty/Lab_5/FOSSBotEduSim/ws_fossbot/src/fossbot-control-interface
+cd <ścieżka do FOSSBotEduSim>/ws_fossbot/src/fossbot-control-interface
 docker compose up --build
 ```
 
